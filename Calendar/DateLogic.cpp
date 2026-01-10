@@ -39,7 +39,6 @@ bool isValidDate(int d, int m, int y) {
 void printCalendar(int month, int year) {
     string months[] = { "", "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
                         "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь" };
-    //Функцию пока не добавил
     printHeader("Календарь: " + months[month] + " " + to_string(year));
 
     setColor(LIGHTGREEN);
