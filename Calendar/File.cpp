@@ -1,18 +1,18 @@
 #include "File.h"
 #include "Utils.h"
+#include "DateLogic.h"
 #include <fstream>
 #include <iostream>
 #include <iomanip>
 
 using namespace std;
 
-const string LOAD_FILENAME = "taskim.txt";     
-const string SAVE_FILENAME = "tasks.txt";
-
-void saveTasks(const vector<Task>& tasks) {
-    ofstream file(SAVE_FILENAME);
+void saveTasks(const vector<Task>& tasks, const string& filename) {
+    ofstream file(filename);
     if (!file.is_open()) {
-        setColor(RED); cout << "[Ошибка] Не удалось создать файл " << SAVE_FILENAME << "!\n"; return;
+        setColor(RED);
+        cout << "[Ошибка] Не удалось записать файл " << filename << "!\n";
+        return;
     }
 
     for (const auto& t : tasks) {
@@ -25,34 +25,49 @@ void saveTasks(const vector<Task>& tasks) {
     }
     file.close();
     setColor(GREEN);
-    cout << "[Файл] Данные успешно сохранены в '" << SAVE_FILENAME << "'.\n";
+    cout << "[Файл] Данные сохранены в '" << filename << "'.\n";
 }
 
-void loadTasks(vector<Task>& tasks) {
-    ifstream file(LOAD_FILENAME);
+void loadTasks(vector<Task>& tasks, const string& filename) {
+    ifstream file(filename);
 
     if (!file.is_open()) {
         setColor(YELLOW);
-        cout << "[Файл] Файл '" << LOAD_FILENAME << "' не найден. Список пуст.\n";
+        cout << "[Файл] Файл '" << filename << "' не найден (будет создан при сохранении).\n";
         return;
     }
 
-    tasks.clear();
     Task t;
     char dot1, dot2, colon;
+    int loadedCount = 0;
+    int errorCount = 0;
 
-    // формат: 10.09.2001 12:45 Текст
+    // 10.09.2001 12:45 Текст
     while (file >> t.day >> dot1 >> t.month >> dot2 >> t.year >> t.hour >> colon >> t.minute) {
         char space;
         file.get(space);
         getline(file, t.text);
-        // защита от краша
-        if (!t.text.empty() && t.text[0] == ' ')
-            t.text.erase(0, 1);
+        if (!t.text.empty() && t.text[0] == ' ') t.text.erase(0, 1);
 
-        tasks.push_back(t);
+        bool isDateOk = isValidDate(t.day, t.month, t.year);
+        bool isTimeOk = (t.hour >= 0 && t.hour <= 23) && (t.minute >= 0 && t.minute <= 59);
+
+        if (isDateOk && isTimeOk) {
+            tasks.push_back(t);
+            loadedCount++;
+        }
+        else {
+            errorCount++;
+            setColor(RED); 
+            cout << "Пропущена некорректная запись: " << t.year << "...\n";
+        }
     }
     file.close();
+
     setColor(GREEN);
-    cout << "[Файл] Загружено " << tasks.size() << " задач из '" << LOAD_FILENAME << "'.\n";
+    cout << "[Файл] Загружено: " << loadedCount << " задач из '" << filename << "'.\n";
+    if (errorCount > 0) {
+        setColor(RED);
+        cout << "[Внимание] Пропущено " << errorCount << " строк с ошибками (некорректная дата/время)!\n";
+    }
 }

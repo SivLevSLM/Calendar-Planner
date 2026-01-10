@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Calendar.vcxproj" Id="151c6dea-285f-4bb5-882f-f5d31550e1c6" />
+</Solution>

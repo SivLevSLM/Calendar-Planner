@@ -1,0 +1,15 @@
+﻿  DateLogic.cpp
+  File.cpp
+  main.cpp
+  TaskManager.cpp
+C:\Users\SLMPC\Desktop\Calendar\TaskManager.cpp(43,63): warning C4267: аргумент: преобразование из "size_t" в "int"; возможна потеря данных
+C:\Users\SLMPC\Desktop\Calendar\TaskManager.cpp(75,112): warning C4267: аргумент: преобразование из "size_t" в "int"; возможна потеря данных
+C:\Users\SLMPC\Desktop\Calendar\TaskManager.cpp(86,108): warning C4267: аргумент: преобразование из "size_t" в "int"; возможна потеря данных
+C:\Users\SLMPC\Desktop\Calendar\TaskManager.cpp(131,29): warning C4267: аргумент: преобразование из "size_t" в "int"; возможна потеря данных
+  Utils.cpp
+  Создание кода
+  0 of 367 functions ( 0.0%) were compiled, the rest were copied from previous compilation.
+    0 functions were new in current compilation
+    0 functions had inline decision re-evaluated but remain unchanged
+  Создание кода завершено
+  Calendar.vcxproj -> C:\Users\SLMPC\Desktop\Calendar\x64\Release\Calendar.exe
