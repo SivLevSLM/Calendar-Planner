@@ -45,6 +45,19 @@ void listTasks(const vector<Task>& tasks) {
 }
 
 // функция для ввода даты/времени
+void inputDateTime(Task& t) {
+    while (true) {
+        t.year = getIntInput("Введите год", 2000, 2100);
+        t.month = getIntInput("Введите месяц", 1, 12);
+        int maxDays = getDaysInMonth(t.month, t.year);
+        t.day = getIntInput("Введите день", 1, maxDays);
+        if (isValidDate(t.day, t.month, t.year)) break;
+        setColor(RED); cout << "Некорректная дата!\n"; setColor(WHITE);
+    }
+    t.hour = getIntInput("Введите часы", 0, 23);
+    t.minute = getIntInput("Введите минуты", 0, 59);
+} 
+
 void inputTaskData(Task& t) {
     while (true) {
         t.year = getIntInput("Введите год", 2000, 2100);
@@ -59,13 +72,31 @@ void inputTaskData(Task& t) {
     t.text = getStringInput("Введите описание задачи");
 }
 
+bool isDuplicate(const vector<Task>& tasks, const Task& newTask) {
+    for (const auto& t : tasks) {
+        if (t.year == newTask.year && t.month == newTask.month &&
+            t.day == newTask.day && t.hour == newTask.hour &&
+            t.minute == newTask.minute && t.text == newTask.text) {
+            return true;
+        }
+    }
+    return false;
+}
+
 void addTask(vector<Task>& tasks) {
     printHeader("Добавление новой задачи");
     Task t;
-    inputTaskData(t);
-    tasks.push_back(t);
-    sortTasks(tasks);
-    setColor(GREEN); cout << "[Успех] Задача добавлена!\n";
+    inputDateTime(t);
+    t.text = getStringInput("Введите описание задачи");
+
+    if (isDuplicate(tasks, t)) {
+        setColor(RED); cout << "[Ошибка] Такая задача уже существует!\n";
+    }
+    else {
+        tasks.push_back(t);
+        sortTasks(tasks);
+        setColor(GREEN); cout << "[Успех] Задача добавлена!\n";
+    }
 }
 
 void deleteTask(vector<Task>& tasks) {
@@ -83,13 +114,11 @@ void editTask(vector<Task>& tasks) {
     listTasks(tasks);
     if (tasks.empty()) return;
 
-    int index = getIntInput("Номер задачи для правки (0 - отмена)", 0, tasks.size());
+    int index = getIntInput("Номер задачи для правки (0 - отмена)", 0, (int)tasks.size());
     if (index == 0) return;
 
-    Task& t = tasks[index - 1]; 
-
-    cout << "\nТекущая задача:\n";
-    printTaskSingle(index - 1, t);
+    // создаем временную копию для редактирования, чтобы проверить на дубликат
+    Task editedTask = tasks[index - 1];
 
     cout << "\nЧто изменить?\n";
     cout << "1. Полностью всю задачу\n";
@@ -100,24 +129,28 @@ void editTask(vector<Task>& tasks) {
     int choice = getIntInput("Выбор", 0, 3);
 
     if (choice == 1) {
-        inputTaskData(t);
+        inputDateTime(editedTask);
+        editedTask.text = getStringInput("Новый текст");
     }
     else if (choice == 2) {
-        t.text = getStringInput("Новый текст");
+        editedTask.text = getStringInput("Новый текст");
     }
     else if (choice == 3) {
-        string oldText = t.text;
-        inputTaskData(t);
-        t.text = oldText;
+        inputDateTime(editedTask); 
     }
     else {
         return;
     }
 
-    sortTasks(tasks);
-    setColor(GREEN); cout << "[Успех] Задача обновлена!\n";
+    if (isDuplicate(tasks, editedTask)) {
+        setColor(RED); cout << "[Ошибка] Изменения не сохранены: такая задача уже есть в списке!\n";
+    }
+    else {
+        tasks[index - 1] = editedTask;
+        sortTasks(tasks);
+        setColor(GREEN); cout << "[Успех] Задача обновлена!\n";
+    }
 }
-
 void searchTasks(const vector<Task>& tasks) {
     printHeader("Поиск задач по дате");
     int sYear = getIntInput("Год", 2000, 2100);

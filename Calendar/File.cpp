@@ -1,6 +1,8 @@
 #include "File.h"
 #include "Utils.h"
 #include "DateLogic.h"
+#include "TaskManager.h"
+
 #include <fstream>
 #include <iostream>
 #include <iomanip>
@@ -33,7 +35,7 @@ void loadTasks(vector<Task>& tasks, const string& filename) {
 
     if (!file.is_open()) {
         setColor(YELLOW);
-        cout << "[Файл] Файл '" << filename << "' не найден (будет создан при сохранении).\n";
+        cout << "[Файл] Файл '" << filename << "' не найден.\n";
         return;
     }
 
@@ -41,6 +43,7 @@ void loadTasks(vector<Task>& tasks, const string& filename) {
     char dot1, dot2, colon;
     int loadedCount = 0;
     int errorCount = 0;
+    int duplicateCount = 0;
 
     // 10.09.2001 12:45 Текст
     while (file >> t.day >> dot1 >> t.month >> dot2 >> t.year >> t.hour >> colon >> t.minute) {
@@ -53,21 +56,29 @@ void loadTasks(vector<Task>& tasks, const string& filename) {
         bool isTimeOk = (t.hour >= 0 && t.hour <= 23) && (t.minute >= 0 && t.minute <= 59);
 
         if (isDateOk && isTimeOk) {
-            tasks.push_back(t);
-            loadedCount++;
+            if (!isDuplicate(tasks, t)) {
+                tasks.push_back(t);
+                loadedCount++;
+            }
+            else {
+                duplicateCount++;
+            }
         }
         else {
             errorCount++;
-            setColor(RED); 
-            cout << "Пропущена некорректная запись: " << t.year << "...\n";
         }
     }
     file.close();
 
     setColor(GREEN);
-    cout << "[Файл] Загружено: " << loadedCount << " задач из '" << filename << "'.\n";
+    cout << "[Файл] Загружено: " << loadedCount << " новых задач из '" << filename << "'.\n";
+
+    if (duplicateCount > 0) {
+        setColor(YELLOW);
+        cout << "[Инфо] Пропущено дубликатов: " << duplicateCount << ".\n";
+    }
     if (errorCount > 0) {
         setColor(RED);
-        cout << "[Внимание] Пропущено " << errorCount << " строк с ошибками (некорректная дата/время)!\n";
+        cout << "[Внимание] Пропущено строк с ошибками форматирования: " << errorCount << ".\n";
     }
 }
