@@ -11,6 +11,7 @@
 
 using namespace std;
 
+// создаём 2 переменные файлов для работы с ними
 const string MAIN_FILE = "tasks.txt";
 const string IMPORT_FILE = "taskim.txt";
 

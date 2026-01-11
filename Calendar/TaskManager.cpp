@@ -1,12 +1,14 @@
 #include "TaskManager.h"
 #include "Utils.h"
 #include "DateLogic.h"
+
 #include <iostream>
 #include <iomanip>
 #include <algorithm>
 
 using namespace std;
 
+// проверка задач для сортировки
 bool compareTasks(const Task& a, const Task& b) {
     if (a.year != b.year) return a.year < b.year;
     if (a.month != b.month) return a.month < b.month;
@@ -15,10 +17,12 @@ bool compareTasks(const Task& a, const Task& b) {
     return a.minute < b.minute;
 }
 
+// сортировка задач уже таблице
 void sortTasks(vector<Task>& tasks) {
     sort(tasks.begin(), tasks.end(), compareTasks);
 }
 
+// печать одна строчка задачи
 void printTaskSingle(int index, const Task& t) {
     cout << "#" << index + 1 << " | ";
     setColor(LIGHTCYAN);
@@ -31,6 +35,7 @@ void printTaskSingle(int index, const Task& t) {
     cout << setfill(' ');
 }
 
+// весь лист задач 
 void listTasks(const vector<Task>& tasks) {
     if (tasks.empty()) {
         setColor(DARKGREY); cout << "Список задач пуст.\n"; setColor(WHITE); return;
@@ -58,6 +63,7 @@ void inputDateTime(Task& t) {
     t.minute = getIntInput("Введите минуты", 0, 59);
 } 
 
+// функция для ввода даты/времени/текста
 void inputTaskData(Task& t) {
     while (true) {
         t.year = getIntInput("Введите год", 2000, 2100);
@@ -72,6 +78,7 @@ void inputTaskData(Task& t) {
     t.text = getStringInput("Введите описание задачи");
 }
 
+// проверка на дубликат
 bool isDuplicate(const vector<Task>& tasks, const Task& newTask) {
     for (const auto& t : tasks) {
         if (t.year == newTask.year && t.month == newTask.month &&
@@ -83,6 +90,7 @@ bool isDuplicate(const vector<Task>& tasks, const Task& newTask) {
     return false;
 }
 
+// добавить задачу
 void addTask(vector<Task>& tasks) {
     printHeader("Добавление новой задачи");
     Task t;
@@ -99,6 +107,7 @@ void addTask(vector<Task>& tasks) {
     }
 }
 
+// удалить задачи
 void deleteTask(vector<Task>& tasks) {
     printHeader("Удаление задачи");
     listTasks(tasks);
@@ -109,6 +118,7 @@ void deleteTask(vector<Task>& tasks) {
     setColor(GREEN); cout << "[Успех] Задача удалена.\n";
 }
 
+// изменить задачу с проверкой на дубликат
 void editTask(vector<Task>& tasks) {
     printHeader("Редактирование задачи");
     listTasks(tasks);
@@ -151,6 +161,8 @@ void editTask(vector<Task>& tasks) {
         setColor(GREEN); cout << "[Успех] Задача обновлена!\n";
     }
 }
+
+// поиск задачи
 void searchTasks(const vector<Task>& tasks) {
     printHeader("Поиск задач по дате");
     int sYear = getIntInput("Год", 2000, 2100);

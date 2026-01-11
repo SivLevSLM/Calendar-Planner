@@ -6,21 +6,25 @@
 
 using namespace std;
 
+// чтоб сократить ввод, функция для изменения цвета
 void setColor(int color) {
     HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
     SetConsoleTextAttribute(hConsole, color);
 }
 
+// просто для красоты очистка командной строки под другим названием, более красивым
 void clearScreen() {
     system("cls");
 }
 
+// заголовок на некоторые функции
 void printHeader(string title) {
     setColor(YELLOW);
     cout << "\n=== " << title << " ===\n";
     setColor(WHITE);
 }
 
+// проверка ввода на избежания ошибок 
 int getIntInput(string prompt, int min, int max) {
     int value;
     while (true) {
@@ -47,6 +51,7 @@ int getIntInput(string prompt, int min, int max) {
     }
 }
 
+// тоже проверка ввода на избежания ошибок
 string getStringInput(string prompt) {
     string line;
     while (true) {

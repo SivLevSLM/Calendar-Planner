@@ -9,6 +9,7 @@
 
 using namespace std;
 
+// сохраненеие задач в файл txt 
 void saveTasks(const vector<Task>& tasks, const string& filename) {
     ofstream file(filename);
     if (!file.is_open()) {
@@ -30,6 +31,8 @@ void saveTasks(const vector<Task>& tasks, const string& filename) {
     cout << "[Файл] Данные сохранены в '" << filename << "'.\n";
 }
 
+
+// импорт задач из файла txt c проверкой на дубликаты
 void loadTasks(vector<Task>& tasks, const string& filename) {
     ifstream file(filename);
 
