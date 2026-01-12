@@ -2,6 +2,7 @@
 #include <iostream>
 #include <windows.h>
 #include <vector>
+#include <fstream>
 
 #include "TaskStruct.h"
 #include "Utils.h"
@@ -18,6 +19,22 @@ const string IMPORT_FILE = "taskim.txt";
 int main() {
     SetConsoleCP(1251);
     SetConsoleOutputCP(1251);
+
+    // создание файла в подходящем формате
+    {
+        ifstream checkFile(IMPORT_FILE);
+        if (!checkFile.is_open()) {
+            ofstream createFile(IMPORT_FILE);
+            createFile << "01.01.2025 09:00 Пример задачи (Формат: ДД.ММ.ГГГГ ЧЧ:ММ Текст)\n";
+            createFile.close();
+            setColor(GREEN);
+            cout << "[Инфо] Файл '" << IMPORT_FILE << "' не найден. Создан новый с примерами.\n";
+            setColor(WHITE);
+        }
+        else {
+            checkFile.close();
+        }
+    }
 
     vector<Task> tasks;
     loadTasks(tasks, MAIN_FILE);
